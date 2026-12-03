@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="C:/Users/PRAJITHA/Downloads/music_streaming.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2790"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="artists" custom_title="0" dock_id="1" table="4,7:mainartists"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011300ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">SELECT
+    u.full_name,
+    COUNT(l.id) AS total_plays
+FROM listening_history l
+JOIN users u
+    ON l.user_id = u.id
+GROUP BY u.id, u.full_name
+ORDER BY total_plays DESC
+LIMIT 10;
+
+
+SELECT
+    u.full_name,
+    COUNT(l.id) AS total_plays
+FROM listening_history l
+JOIN users u
+    ON l.user_id = u.id
+GROUP BY u.id, u.full_name
+ORDER BY total_plays DESC
+LIMIT 10;
+
+PRAGMA table_info(listening_history);
+
+SELECT
+    strftime('%Y-%m', listened_at) AS listening_month,
+    COUNT(*) AS total_plays
+FROM listening_history
+GROUP BY listening_month
+ORDER BY listening_month;
+
+WITH artist_platform_interactions AS (
+    SELECT
+        si.interaction_platform,
+        a.name AS artist_name,
+        SUM(si.interaction_count) AS total_interactions
+    FROM social_interactions si
+    JOIN artists a
+        ON si.artist_id = a.id
+    GROUP BY
+        si.interaction_platform,
+        a.id,
+        a.name
+),
+ranked_artists AS (
+    SELECT
+        interaction_platform,
+        artist_name,
+        total_interactions,
+        RANK() OVER (
+            PARTITION BY interaction_platform
+            ORDER BY total_interactions DESC
+        ) AS artist_rank
+    FROM artist_platform_interactions
+)
+SELECT
+    interaction_platform,
+    artist_name,
+    total_interactions,
+    artist_rank
+FROM ranked_artists
+WHERE artist_rank &lt;= 3
+ORDER BY interaction_platform, artist_rank;
+
+WITH monthly_listens AS (
+    SELECT
+        strftime('%Y-%m', listened_at) AS listening_month,
+        COUNT(*) AS total_plays
+    FROM listening_history
+    GROUP BY listening_month
+),
+monthly_comparison AS (
+    SELECT
+        listening_month,
+        total_plays,
+        LAG(total_plays) OVER (
+            ORDER BY listening_month
+        ) AS previous_month_plays
+    FROM monthly_listens
+)
+SELECT
+    listening_month,
+    total_plays,
+    previous_month_plays,
+    total_plays - previous_month_plays AS play_difference
+FROM monthly_comparison
+ORDER BY listening_month;
+
+WITH content_plays AS (
+    SELECT
+        c.genre,
+        c.title,
+        COUNT(l.id) AS total_plays
+    FROM content c
+    JOIN listening_history l
+        ON c.id = l.content_id
+    GROUP BY c.genre, c.id, c.title
+),
+ranked_content AS (
+    SELECT
+        genre,
+        title,
+        total_plays,
+        ROW_NUMBER() OVER (
+            PARTITION BY genre
+            ORDER BY total_plays DESC
+        ) AS content_rank
+    FROM content_plays
+)
+SELECT
+    genre,
+    title,
+    total_plays,
+    content_rank
+FROM ranked_content
+WHERE content_rank &lt;= 3
+ORDER BY genre, content_rank;
+
+SELECT
+    u.id,
+    u.full_name
+FROM users u
+LEFT JOIN listening_history l
+    ON u.id = l.user_id
+WHERE l.id IS NULL
+ORDER BY u.full_name;
+
+PRAGMA table_info(search_queries);
+
+SELECT
+    query,
+    COUNT(*) AS search_frequency,
+    AVG(result_count) AS average_results
+FROM search_queries
+GROUP BY query
+ORDER BY search_frequency DESC, query ASC
+LIMIT 10;
+
+SELECT
+    name,
+    genre,
+    followers_count
+FROM artists
+ORDER BY followers_count DESC
+LIMIT 10;</sql><current_tab id="0"/></tab_sql></sqlb_project>
