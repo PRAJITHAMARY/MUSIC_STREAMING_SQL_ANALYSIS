@@ -13,6 +13,7 @@
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Data Analysis](https://img.shields.io/badge/Domain-Data%20Analysis-20B2AA?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge)
+<img src="https://img.shields.io/badge/INTERACTIVE_DASHBOARD-AVAILABLE-20B2AA?style=for-the-badge" />
 
 </div>
 
@@ -242,3 +243,11 @@ Computer Science Engineering Student | Aspiring Data Analyst
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:141E30,100:243B55&height=100&section=footer" width="100%" />
 
 </div>
+
+
+
+
+
+
+
+
